@@ -1,0 +1,36 @@
+version: 1.0
+provider:
+  name: openfaas
+  gateway: http://127.0.0.1:8080
+
+functions:
+  generate-ticket:
+    lang: python3-http
+    handler: ./generate-ticket
+    image: docker.io/tpbilletterie/generate-ticket:1.0
+    secrets:
+      - supabase-url
+      - supabase-service-key
+      - webhook-secret
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "5"
+    environment:
+      exec_timeout: 30s
+      read_timeout: 30s
+      write_timeout: 30s
+
+  reseller-api:
+    lang: python3-http
+    handler: ./reseller-api
+    image: docker.io/tpbilletterie/reseller-api:1.0
+    secrets:
+      - supabase-url
+      - supabase-service-key
+    labels:
+      com.openfaas.scale.min: "1"
+      com.openfaas.scale.max: "5"
+    environment:
+      exec_timeout: 30s
+      read_timeout: 30s
+      write_timeout: 30s

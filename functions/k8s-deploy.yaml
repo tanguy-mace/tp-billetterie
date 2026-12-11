@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: generate-ticket
+  namespace: openfaas-fn
+  labels:
+    faas_function: generate-ticket
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      faas_function: generate-ticket
+  template:
+    metadata:
+      labels:
+        faas_function: generate-ticket
+    spec:
+      containers:
+        - name: generate-ticket
+          image: docker.io/tpbilletterie/generate-ticket:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: exec_timeout
+              value: 30s
+            - name: read_timeout
+              value: 30s
+            - name: write_timeout
+              value: 30s
+          volumeMounts:
+            - name: secrets
+              mountPath: /var/openfaas/secrets
+              readOnly: true
+      volumes:
+        - name: secrets
+          projected:
+            sources:
+              - secret:
+                  name: supabase-url
+              - secret:
+                  name: supabase-service-key
+              - secret:
+                  name: webhook-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: generate-ticket
+  namespace: openfaas-fn
+  labels:
+    faas_function: generate-ticket
+spec:
+  selector:
+    faas_function: generate-ticket
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reseller-api
+  namespace: openfaas-fn
+  labels:
+    faas_function: reseller-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      faas_function: reseller-api
+  template:
+    metadata:
+      labels:
+        faas_function: reseller-api
+    spec:
+      containers:
+        - name: reseller-api
+          image: docker.io/tpbilletterie/reseller-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: exec_timeout
+              value: 30s
+            - name: read_timeout
+              value: 30s
+            - name: write_timeout
+              value: 30s
+          volumeMounts:
+            - name: secrets
+              mountPath: /var/openfaas/secrets
+              readOnly: true
+      volumes:
+        - name: secrets
+          projected:
+            sources:
+              - secret:
+                  name: supabase-url
+              - secret:
+                  name: supabase-service-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reseller-api
+  namespace: openfaas-fn
+  labels:
+    faas_function: reseller-api
+spec:
+  selector:
+    faas_function: reseller-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

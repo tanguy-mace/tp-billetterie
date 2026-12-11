@@ -1,0 +1,12 @@
+Date : 2026-12-11T10:15:44.478Z
+Capacite evenement : 100
+Demandes simultanees lancees : 300 (dont 30 rejeux d'idempotency_key)
+Duree : 3510 ms
+Places vendues : 100
+Doublons : 0
+Decompte par canal :
+  - direct : 84
+  - revendeur_1 : 8
+  - revendeur_2 : 8
+Idempotence webhook billet (2e appel) : status=200 body={"status":"already_ready","ticket_path":"3538ca68-106e-46fd-802b-402e3602af2c/bb7e9ad6-415d-4049-b3f2-aac9b117232f.png"}
+Remise en vente apres expiration : OK (place liberee et revendue)

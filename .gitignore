@@ -1,0 +1,10 @@
+.env
+front/.env
+node_modules/
+front/node_modules/
+front/dist/
+functions/template/
+functions/build/
+supabase/.temp/
+__pycache__/
+*.pyc
